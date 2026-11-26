@@ -1,0 +1,81 @@
+// 表白/礼物气质 · 克制动效 · yanglao-admin-v1
+@keyframes nf-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes nf-brand-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(122, 89, 255, 0.35);
+  }
+  70% {
+    box-shadow: 0 0 0 8px rgba(122, 89, 255, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(122, 89, 255, 0);
+  }
+}
+
+@keyframes nf-number-pop {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.02);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes nf-float-soft {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.nf-fade-up {
+  animation: nf-fade-up 300ms ease-out both;
+}
+
+.nf-card-hover {
+  transition: transform 180ms ease, box-shadow 180ms ease;
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(122, 89, 255, 0.1);
+  }
+}
+
+.nf-brand-pulse:focus {
+  animation: nf-brand-pulse 600ms ease-out 1;
+}
+
+.nf-number-pop {
+  animation: nf-number-pop 400ms ease-out;
+}
+
+.nf-sidebar-item {
+  transition: background-color 200ms ease, color 200ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nf-fade-up,
+  .nf-card-hover,
+  .nf-brand-pulse,
+  .nf-sidebar-item,
+  .nf-number-pop,
+  .login-page__orb {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -1,0 +1,56 @@
+// ============================================================
+// 管理端 Design Tokens · 系统脚手架生成 · Brand #7a59ff
+// ============================================================
+$--color-primary: #7a59ff;
+$nf-brand: #7a59ff;
+$nf-brand-deep: #5126ff;
+$nf-brand-lite: #efebff;
+$nf-brand-lite2: #ab96ff;
+
+$nf-page-bg: #f4f6fa;
+$nf-sidebar-bg: #ffffff;
+$nf-sidebar-bg-alt: #f7f8fa;
+$nf-navbar-bg: #ffffff;
+$nf-card-bg: #ffffff;
+$nf-border: #e8eaed;
+$nf-text-primary: #1a2433;
+$nf-text-regular: #303133;
+$nf-text-secondary: #909399;
+
+$nf-space-xs: 8px;
+$nf-space-sm: 12px;
+$nf-space-md: 16px;
+$nf-space-lg: 20px;
+$nf-space-xl: 24px;
+
+$nf-radius-sm: 6px;
+$nf-radius-md: 8px;
+$nf-radius-lg: 10px;
+
+$nf-shadow-card: 0 1px 4px rgba(0, 0, 0, 0.06);
+$nf-shadow-navbar: 0 1px 0 rgba(0, 0, 0, 0.06);
+
+$navbar--background-color: $nf-navbar-bg;
+$sidebar--background-color-dark: $nf-sidebar-bg;
+$content--background-color: $nf-page-bg;
+
+:root {
+  --el-color-primary: #{$nf-brand};
+  --nf-brand: #{$nf-brand};
+  --nf-brand-deep: #{$nf-brand-deep};
+  --nf-brand-lite: #{$nf-brand-lite};
+  --nf-page-bg: #{$nf-page-bg};
+  --nf-sidebar-bg: #{$nf-sidebar-bg};
+  --nf-sidebar-bg-alt: #{$nf-sidebar-bg-alt};
+  --nf-navbar-bg: #{$nf-navbar-bg};
+  --nf-card-bg: #{$nf-card-bg};
+  --nf-border: #{$nf-border};
+  --nf-text-primary: #{$nf-text-primary};
+  --nf-text-regular: #{$nf-text-regular};
+  --nf-text-secondary: #{$nf-text-secondary};
+  --nf-navbar-height: 56px;
+  --nf-sidebar-width: 230px;
+  --nf-sidebar-fold-width: 64px;
+  --nf-shadow-card: #{$nf-shadow-card};
+  --nf-shadow-navbar: #{$nf-shadow-navbar};
+}

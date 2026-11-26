@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sqx.modules.soulmate.staff.dao.SoulmateStaffQueryDao">
+
+    <sql id="staffSelectColumns">
+        p.staff_no AS staffNo,
+        p.user_id AS userId,
+        p.display_name AS displayName,
+        p.avatar AS avatar,
+        p.signature AS signature,
+        p.quote AS quote,
+        p.tags AS tags,
+        p.services_json AS servicesJson,
+        p.region AS region,
+        p.horoscope AS horoscope,
+        p.badge AS badge,
+        p.media_json AS mediaJson,
+        p.online_status AS onlineStatus,
+        p.accept_order AS acceptOrder,
+        p.rank_score AS rankScore,
+        u.sex AS userSex,
+        u.age AS userAge,
+        u.user_name AS userName
+    </sql>
+
+    <select id="selectActiveStaffRows" resultType="com.sqx.modules.soulmate.staff.dto.StaffQueryRow">
+        SELECT
+        <include refid="staffSelectColumns"/>
+        FROM soulmate_staff_profile p
+        INNER JOIN tb_user u ON u.user_id = p.user_id
+        WHERE p.status = 'active'
+          AND u.status = 1
+        ORDER BY p.rank_score DESC, p.id ASC
+    </select>
+
+    <select id="selectByStaffNo" resultType="com.sqx.modules.soulmate.staff.dto.StaffQueryRow">
+        SELECT
+        <include refid="staffSelectColumns"/>
+        FROM soulmate_staff_profile p
+        INNER JOIN tb_user u ON u.user_id = p.user_id
+        WHERE p.staff_no = #{staffNo}
+          AND p.status = 'active'
+          AND u.status = 1
+        LIMIT 1
+    </select>
+
+    <select id="selectRankCandidates" resultType="com.sqx.modules.soulmate.staff.dto.StaffQueryRow">
+        SELECT
+        <include refid="staffSelectColumns"/>
+        FROM soulmate_staff_profile p
+        INNER JOIN tb_user u ON u.user_id = p.user_id
+        WHERE p.status = 'active'
+          AND u.status = 1
+        <if test="gender == 'male'">
+            AND u.sex = 1
+        </if>
+        <if test="gender == 'female'">
+            AND u.sex = 2
+        </if>
+        ORDER BY p.rank_score DESC, p.favorite_count DESC, p.id ASC
+        LIMIT 10
+    </select>
+</mapper>

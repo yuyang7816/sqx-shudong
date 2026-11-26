@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sqx.modules.app.dao.UserBrowseDao">
+    <select id="selectMyBrowse" resultType="com.sqx.modules.app.response.UserFollowResponse">
+        SELECT b.id,
+               t.user_id,
+               t.user_name,
+               t.avatar,
+               t.sex,
+               t.age,
+               b.update_time,
+               b.taking_id,
+               t.on_line as onLine
+        FROM user_browse b
+                 LEFT JOIN tb_user t ON b.by_browse_id = t.user_id
+        WHERE b.user_id = #{userId}
+        and t.user_id is not null
+        order by b.update_time desc
+    </select>
+    <select id="selectMyVisitor1" resultType="com.sqx.modules.app.response.UserFollowResponse">
+        SELECT t.user_id,
+               t.user_name,
+               t.avatar,
+               t.on_line as onLine
+        FROM user_browse b
+                 LEFT JOIN tb_user t ON b.user_id = t.user_id
+        WHERE b.by_browse_id = #{userId}
+          and t.user_id is not null
+        order by b.update_time desc
+    </select>
+    <select id="selectMyBrowse1" resultType="com.sqx.modules.app.response.UserFollowResponse">
+        SELECT t.user_id,
+               t.user_name,
+               t.avatar,
+               t.on_line as onLine
+        FROM user_browse b
+                 LEFT JOIN tb_user t ON b.by_browse_id = t.user_id
+        WHERE b.user_id = #{userId}
+          and t.user_id is not null
+        order by b.update_time desc
+    </select>
+</mapper>

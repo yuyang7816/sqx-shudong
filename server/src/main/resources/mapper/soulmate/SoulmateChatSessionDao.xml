@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sqx.modules.soulmate.message.dao.SoulmateChatSessionDao">
+
+    <sql id="sessionViewerFilter">
+        <choose>
+            <when test="role == 'shop'">
+                AND s.staff_user_id = #{viewerUserId}
+            </when>
+            <otherwise>
+                AND s.user_id = #{viewerUserId}
+            </otherwise>
+        </choose>
+        <if test="orderNo != null and orderNo != ''">
+            AND s.order_no = #{orderNo}
+        </if>
+    </sql>
+
+    <sql id="viewerClearedFilter">
+        <choose>
+            <when test="role == 'shop'">
+                AND (s.staff_cleared_at IS NULL OR cc.create_time &gt; DATE_FORMAT(s.staff_cleared_at, '%Y-%m-%d %H:%i:%s'))
+            </when>
+            <otherwise>
+                AND (s.user_cleared_at IS NULL OR cc.create_time &gt; DATE_FORMAT(s.user_cleared_at, '%Y-%m-%d %H:%i:%s'))
+            </otherwise>
+        </choose>
+    </sql>
+
+    <select id="selectSessionPage" resultType="com.sqx.modules.soulmate.message.dto.ChatSessionRow">
+        SELECT s.session_no AS sessionNo,
+               s.order_no AS orderNo,
+               s.staff_no AS staffNo,
+               s.chat_conversation_id AS chatConversationId,
+               s.user_id AS userId,
+               s.staff_user_id AS staffUserId,
+               <choose>
+                   <when test="role == 'shop'">
+                       IFNULL(u.user_name, '用户') AS peerName,
+                       IFNULL(u.avatar, '') AS peerAvatar,
+                   </when>
+                   <otherwise>
+                       IFNULL(sp.display_name, IFNULL(u2.user_name, '店员')) AS peerName,
+                       IFNULL(sp.avatar, IFNULL(u2.avatar, '')) AS peerAvatar,
+                   </otherwise>
+               </choose>
+               (SELECT cc.content FROM chat_content cc
+                 WHERE cc.chat_conversation_id = s.chat_conversation_id
+                 <include refid="viewerClearedFilter"/>
+                 ORDER BY cc.create_time DESC LIMIT 1) AS lastContent,
+               (SELECT cc.message_type FROM chat_content cc
+                 WHERE cc.chat_conversation_id = s.chat_conversation_id
+                 <include refid="viewerClearedFilter"/>
+                 ORDER BY cc.create_time DESC LIMIT 1) AS lastMessageType,
+               (SELECT cc.create_time FROM chat_content cc
+                 WHERE cc.chat_conversation_id = s.chat_conversation_id
+                 <include refid="viewerClearedFilter"/>
+                 ORDER BY cc.create_time DESC LIMIT 1) AS lastMessageTime,
+               (SELECT COUNT(*) FROM chat_content cc
+                 WHERE cc.chat_conversation_id = s.chat_conversation_id
+                   AND cc.user_id != #{viewerUserId}
+                   AND cc.status = 0
+                   <include refid="viewerClearedFilter"/>) AS unreadCount
+        FROM soulmate_chat_session s
+        <if test="role == 'shop'">
+            LEFT JOIN tb_user u ON u.user_id = s.user_id
+        </if>
+        <if test="role != 'shop'">
+            LEFT JOIN tb_user u2 ON u2.user_id = s.staff_user_id
+            LEFT JOIN soulmate_staff_profile sp ON sp.user_id = s.staff_user_id
+        </if>
+        WHERE 1 = 1
+        <include refid="sessionViewerFilter"/>
+        ORDER BY s.updated_at DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <select id="countSessions" resultType="long">
+        SELECT COUNT(*)
+        FROM soulmate_chat_session s
+        WHERE 1 = 1
+        <include refid="sessionViewerFilter"/>
+    </select>
+
+    <select id="countUnreadChat" resultType="int">
+        SELECT COUNT(*)
+        FROM chat_content cc
+        INNER JOIN (
+            SELECT s.chat_conversation_id AS chat_conversation_id,
+                   <choose>
+                       <when test="role == 'shop'">
+                           MAX(s.staff_cleared_at) AS cleared_at
+                       </when>
+                       <otherwise>
+                           MAX(s.user_cleared_at) AS cleared_at
+                       </otherwise>
+                   </choose>
+            FROM soulmate_chat_session s
+            WHERE s.chat_conversation_id IS NOT NULL
+            <choose>
+                <when test="role == 'shop'">
+                    AND s.staff_user_id = #{viewerUserId}
+                </when>
+                <otherwise>
+                    AND s.user_id = #{viewerUserId}
+                </otherwise>
+            </choose>
+            <if test="orderNo != null and orderNo != ''">
+                AND s.order_no = #{orderNo}
+            </if>
+            GROUP BY s.chat_conversation_id
+        ) conv ON conv.chat_conversation_id = cc.chat_conversation_id
+        WHERE cc.user_id != #{viewerUserId}
+          AND cc.status = 0
+          AND (conv.cleared_at IS NULL OR cc.create_time &gt; DATE_FORMAT(conv.cleared_at, '%Y-%m-%d %H:%i:%s'))
+    </select>
+
+    <update id="markAllChatReadForUser">
+        UPDATE chat_content cc
+        INNER JOIN soulmate_chat_session s ON s.chat_conversation_id = cc.chat_conversation_id
+        SET cc.status = 1
+        WHERE cc.status = 0
+          AND cc.user_id != #{viewerUserId}
+          AND (s.user_id = #{viewerUserId} OR s.staff_user_id = #{viewerUserId})
+    </update>
+
+</mapper>

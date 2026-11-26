@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.sqx.modules.soulmate.shop.dashboard.dao.SoulmateShopDashboardDao">
+
+    <select id="countTodayOrders" resultType="java.lang.Long">
+        SELECT COUNT(1)
+        FROM soulmate_order
+        WHERE staff_no = #{staffNo}
+          AND order_type IN ('designated', 'blindbox')
+          AND status IN ('in_progress', 'completed', 'after_sales')
+          AND DATE(IFNULL(accepted_at, created_at)) = CURDATE()
+    </select>
+
+    <!-- 今日收益：店员钱包实入账（含打赏/订单分成） -->
+    <select id="sumTodayEarnings" resultType="java.math.BigDecimal">
+        SELECT IFNULL(SUM(money), 0)
+        FROM user_money_details
+        WHERE user_id = #{userId}
+          AND type = 1
+          AND classify IN (4, 5, 6, 10)
+          AND DATE(create_time) = CURDATE()
+    </select>
+
+    <select id="countPendingOrders" resultType="java.lang.Long">
+        SELECT COUNT(1)
+        FROM soulmate_order
+        WHERE order_type IN ('designated', 'blindbox')
+          AND status = 'pending'
+          AND (
+            staff_no = #{staffNo}
+            OR (order_type = 'blindbox' AND (staff_no IS NULL OR staff_no = ''))
+          )
+    </select>
+
+    <select id="countTotalOrders" resultType="java.lang.Long">
+        SELECT COUNT(1)
+        FROM soulmate_order
+        WHERE staff_no = #{staffNo}
+          AND order_type IN ('designated', 'blindbox')
+          AND status IN ('in_progress', 'completed', 'after_sales')
+    </select>
+
+    <select id="countTotalTips" resultType="java.lang.Long">
+        SELECT COUNT(1)
+        FROM soulmate_order
+        WHERE staff_no = #{staffNo}
+          AND order_type = 'tip'
+          AND status = 'completed'
+    </select>
+
+    <select id="countFavorites" resultType="java.lang.Long">
+        SELECT COUNT(1)
+        FROM user_follow
+        WHERE follow_user_id = #{userId}
+           OR (staff_no IS NOT NULL AND staff_no &lt;&gt; '' AND staff_no = #{staffNo})
+    </select>
+
+    <select id="sumTotalIncome" resultType="java.math.BigDecimal">
+        SELECT IFNULL(SUM(money), 0)
+        FROM user_money_details
+        WHERE user_id = #{userId}
+          AND type = 1
+          AND classify IN (4, 5, 6, 10)
+    </select>
+
+    <select id="listDailyStats" resultType="com.sqx.modules.soulmate.shop.dashboard.dto.ShopDashboardDayRow">
+        SELECT DATE(IFNULL(completed_at, created_at)) AS statDate,
+               SUM(CASE WHEN order_type IN ('designated', 'blindbox') THEN 1 ELSE 0 END) AS orderCount,
+               SUM(CASE WHEN order_type = 'tip' THEN 1 ELSE 0 END) AS tipCount,
+               0 AS income,
+               0 AS visitorCount
+        FROM soulmate_order
+        WHERE staff_no = #{staffNo}
+          AND status = 'completed'
+          AND IFNULL(completed_at, created_at) >= DATE_SUB(CURDATE(), INTERVAL #{days} - 1 DAY)
+        GROUP BY DATE(IFNULL(completed_at, created_at))
+        ORDER BY statDate DESC
+    </select>
+
+    <select id="listDailyIncome" resultType="com.sqx.modules.soulmate.shop.dashboard.dto.ShopDashboardDayRow">
+        SELECT DATE(create_time) AS statDate,
+               0 AS orderCount,
+               0 AS tipCount,
+               IFNULL(SUM(money), 0) AS income,
+               0 AS visitorCount
+        FROM user_money_details
+        WHERE user_id = #{userId}
+          AND type = 1
+          AND classify IN (4, 5, 6, 10)
+          AND create_time >= DATE_SUB(CURDATE(), INTERVAL #{days} - 1 DAY)
+        GROUP BY DATE(create_time)
+        ORDER BY statDate DESC
+    </select>
+
+    <!-- 累计访客：访问过该店员主页的去重人数（user_visitor.user_id=店员用户ID） -->
+    <select id="countTotalVisitors" resultType="java.lang.Long">
+        SELECT COUNT(DISTINCT by_user_id)
+        FROM user_visitor
+        WHERE user_id = #{userId}
+          AND by_user_id IS NOT NULL
+    </select>
+
+    <select id="listDailyVisitors" resultType="com.sqx.modules.soulmate.shop.dashboard.dto.ShopDashboardDayRow">
+        SELECT LEFT(update_time, 10) AS statDate,
+               0 AS orderCount,
+               0 AS tipCount,
+               0 AS income,
+               COUNT(DISTINCT by_user_id) AS visitorCount
+        FROM user_visitor
+        WHERE user_id = #{userId}
+          AND by_user_id IS NOT NULL
+          AND update_time IS NOT NULL
+          AND LEFT(update_time, 10) >= DATE_FORMAT(DATE_SUB(CURDATE(), INTERVAL #{days} - 1 DAY), '%Y-%m-%d')
+        GROUP BY LEFT(update_time, 10)
+        ORDER BY statDate DESC
+    </select>
+
+</mapper>

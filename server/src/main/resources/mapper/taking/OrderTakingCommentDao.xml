@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sqx.modules.taking.dao.OrderTakingCommentDao">
+
+    <select id="selectOrderTakingComment" resultType="Map">
+        SELECT t.id,
+        ifnull(u.user_name, '神秘用户') as userName,
+        u.avatar,
+        t.content,
+        t.score,
+        t.create_time               as createTime,
+        t.user_id                   as userId
+        FROM taking_commnt t
+        LEFT JOIN tb_user u ON t.user_id = u.user_id
+        WHERE 1=1
+        <if test="takingId!=null">
+            and t.order_taking_id = #{takingId}
+        </if>
+        <if test="userName!=null and userName!=''">
+            and u.user_name like concat('%',#{userName},'%')
+        </if>
+        <if test="phone!=null and phone!=''">
+            and u.phone like concat('%',#{phone},'%')
+        </if>
+        <if test="content!=null and content!=''">
+            and t.content like concat('%',#{content},'%')
+        </if>
+        <if test="userId!=null">
+            and t.user_id=#{userId}
+        </if>
+        order by t.create_time desc
+    </select>
+
+    <select id="selectCommentByOrderTakingUserId" resultType="Map">
+        SELECT t.id,
+               ifnull(u.user_name, '神秘用户') as userName,
+               u.avatar,
+               t.content,
+               t.score,
+               t.create_time               as createTime,
+               t.user_id                   as userId
+        FROM taking_commnt t
+                 LEFT JOIN tb_user u ON t.user_id = u.user_id
+        WHERE t.order_taking_id in (select id from order_taking where user_id=#{userId})
+        order by t.create_time desc
+    </select>
+
+    <select id="selectCommentNumber" resultType="int">
+        SELECT count(*)
+        FROM comment_fabulous c
+        WHERE c.taking_comment_id = #{id}
+    </select>
+
+    <select id="selectGoodsNum" resultType="com.sqx.modules.taking.entity.CommentFabulous">
+        SELECT *
+        FROM comment_fabulous
+        WHERE taking_comment_id = #{commentId}
+          and user_id = #{userId}
+    </select>
+    <delete id="deleteGoodsNum">
+        DELETE
+        FROM comment_fabulous
+        WHERE id = #{id}
+    </delete>
+    <insert id="insertGoodsNum">
+        INSERT
+        comment_fabulous ( taking_comment_id, user_id )
+		VALUES	(
+        #{commentId},
+        #{userId}
+        )
+    </insert>
+
+
+    <select id="selectAvgScore" resultType="Double">
+        select score / counts
+        from (select ifnull(sum(score), 0) as score, count(*) as counts
+              from taking_commnt
+              where order_taking_id = #{orderTakingId}) a
+    </select>
+
+    <select id="selectAvgScoreByUserId" resultType="Double">
+        select avg(score)
+        from taking_commnt
+        where order_taking_id in (select id from order_taking where user_id = #{userId})
+    </select>
+
+</mapper>

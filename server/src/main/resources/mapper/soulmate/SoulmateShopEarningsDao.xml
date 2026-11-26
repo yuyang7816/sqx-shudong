@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.sqx.modules.soulmate.shop.earnings.dao.SoulmateShopEarningsDao">
+
+    <select id="sumPendingSettlement" resultType="java.math.BigDecimal">
+        SELECT IFNULL(SUM(amount_yuan), 0)
+        FROM soulmate_order
+        WHERE staff_no = #{staffNo}
+          AND status = 'in_progress'
+    </select>
+
+    <select id="sumStaffIncomeTotal" resultType="java.math.BigDecimal">
+        SELECT IFNULL(SUM(money), 0)
+        FROM user_money_details
+        WHERE user_id = #{userId}
+          AND type = 1
+          AND classify IN (4, 5, 6, 10)
+    </select>
+
+    <select id="listDailyIncome" resultType="com.sqx.modules.soulmate.shop.earnings.dto.ShopEarningsDayRow">
+        SELECT DATE(IFNULL(completed_at, created_at)) AS statDate,
+               SUM(CASE WHEN order_type IN ('designated', 'blindbox') THEN 1 ELSE 0 END) AS orderCount,
+               SUM(CASE WHEN order_type = 'tip' THEN 1 ELSE 0 END) AS tipCount,
+               0 AS income
+        FROM soulmate_order
+        WHERE staff_no = #{staffNo}
+          AND status = 'completed'
+          AND IFNULL(completed_at, created_at) >= DATE_SUB(CURDATE(), INTERVAL #{days} - 1 DAY)
+        GROUP BY DATE(IFNULL(completed_at, created_at))
+        ORDER BY statDate DESC
+    </select>
+
+    <select id="listDailyStaffEarn" resultType="com.sqx.modules.soulmate.shop.earnings.dto.ShopEarningsDayRow">
+        SELECT DATE(create_time) AS statDate,
+               0 AS orderCount,
+               0 AS tipCount,
+               IFNULL(SUM(money), 0) AS income
+        FROM user_money_details
+        WHERE user_id = #{userId}
+          AND type = 1
+          AND classify IN (4, 5, 6, 10)
+          AND create_time >= DATE_SUB(CURDATE(), INTERVAL #{days} - 1 DAY)
+        GROUP BY DATE(create_time)
+        ORDER BY statDate DESC
+    </select>
+
+    <!-- 净收益 = type1 入账 - type2 扣回；仅统计店员收益 classify -->
+    <select id="listStaffEarningsRank" resultType="com.sqx.modules.soulmate.shop.earnings.dto.StaffEarningsRankRow">
+        SELECT p.user_id AS userId,
+               p.staff_no AS staffNo,
+               p.display_name AS name,
+               p.avatar AS avatar,
+               p.badge AS badge,
+               IFNULL(SUM(CASE WHEN d.type = 1 THEN d.money ELSE -d.money END), 0) AS earnings
+        FROM soulmate_staff_profile p
+                 INNER JOIN user_money_details d ON d.user_id = p.user_id
+        WHERE p.user_id IS NOT NULL
+          AND d.classify IN (4, 5, 6, 10)
+          AND d.create_time &gt;= #{startTime}
+          AND d.create_time &lt; #{endTime}
+        GROUP BY p.user_id, p.staff_no, p.display_name, p.avatar, p.badge
+        HAVING earnings &gt; 0
+        ORDER BY earnings DESC, p.staff_no ASC
+        LIMIT #{limit}
+    </select>
+
+    <select id="sumStaffNetEarningsInRange" resultType="java.math.BigDecimal">
+        SELECT IFNULL(SUM(CASE WHEN type = 1 THEN money ELSE -money END), 0)
+        FROM user_money_details
+        WHERE user_id = #{userId}
+          AND classify IN (4, 5, 6, 10)
+          AND create_time &gt;= #{startTime}
+          AND create_time &lt; #{endTime}
+    </select>
+
+    <select id="countStaffWithHigherEarnings" resultType="int">
+        SELECT COUNT(1)
+        FROM (
+                 SELECT p.user_id AS uid,
+                        IFNULL(SUM(CASE WHEN d.type = 1 THEN d.money ELSE -d.money END), 0) AS earnings
+                 FROM soulmate_staff_profile p
+                          INNER JOIN user_money_details d ON d.user_id = p.user_id
+                 WHERE p.user_id IS NOT NULL
+                   AND d.classify IN (4, 5, 6, 10)
+                   AND d.create_time &gt;= #{startTime}
+                   AND d.create_time &lt; #{endTime}
+                 GROUP BY p.user_id
+                 HAVING earnings &gt; #{earnings}
+             ) t
+    </select>
+
+</mapper>

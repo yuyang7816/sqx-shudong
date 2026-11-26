@@ -1,0 +1,379 @@
+{
+	"easycom": {
+		"autoscan": true,
+		"custom": {
+			"^u--(.*)": "@/uni_modules/uview-plus/components/u-$1/u-$1.vue",
+			"^up-(.*)": "@/uni_modules/uview-plus/components/u-$1/u-$1.vue",
+			"^u-([^-].*)": "@/uni_modules/uview-plus/components/u-$1/u-$1.vue"
+		}
+	},
+	"pages": [{
+			"path": "pages/confession/index",
+			"style": {
+				"navigationStyle": "custom",
+				"navigationBarTitleText": "表白墙",
+				"enablePullDownRefresh": true,
+				"onReachBottomDistance": 80
+			}
+		}, {
+			"path": "pages/login/index",
+			"style": {
+				"navigationStyle": "custom",
+				"navigationBarTitleText": "登录"
+			}
+		},
+		{
+			"path": "pages/blindbox/index",
+			"style": {
+				"navigationStyle": "custom",
+				"navigationBarTitleText": "树洞"
+			}
+		},
+		{
+			"path": "pages/staff/index",
+			"style": {
+				"navigationStyle": "custom",
+				"navigationBarTitleText": "选人",
+				"enablePullDownRefresh": true,
+				"onReachBottomDistance": 80
+			}
+		},
+		{
+			"path": "pages/profile/index",
+			"style": {
+				"navigationStyle": "custom",
+				"navigationBarTitleText": "我的"
+			}
+		},
+		{
+			"path": "pages/profile/detail",
+			"style": {
+				"navigationStyle": "custom",
+				"navigationBarTitleText": "个人资料"
+			}
+		},
+		{
+			"path": "pages/confession/publish",
+			"style": {
+				"navigationStyle": "custom",
+				"navigationBarTitleText": "发布表白"
+			}
+		},
+		{
+			"path": "pages/confession/mine",
+			"style": {
+				"navigationStyle": "custom",
+				"navigationBarTitleText": "我的表白",
+				"enablePullDownRefresh": true,
+				"onReachBottomDistance": 80
+			}
+		},
+		{
+			"path": "pages/staff/filter",
+			"style": {
+				"navigationStyle": "custom",
+				"navigationBarTitleText": "筛选店员"
+			}
+		},
+		{
+			"path": "pages/staff/detail",
+			"style": {
+				"navigationStyle": "custom",
+				"navigationBarTitleText": "SoulMate",
+				"enableShareAppMessage": true,
+				"enableShareTimeline": true
+			}
+		},
+		{
+			"path": "pages/staff/reviews",
+			"style": {
+				"navigationStyle": "custom",
+				"navigationBarTitleText": "全部评价",
+				"enablePullDownRefresh": true,
+				"onReachBottomDistance": 80
+			}
+		},
+		{
+			"path": "pages/staff/apply",
+			"style": {
+				"navigationStyle": "custom",
+				"navigationBarTitleText": "申请入驻"
+			}
+		},
+		{
+			"path": "pages/order/create",
+			"style": {
+				"navigationStyle": "custom",
+				"navigationBarTitleText": "确认下单"
+			}
+		},
+		{
+			"path": "pages/order/detail",
+			"style": {
+				"navigationStyle": "custom",
+				"navigationBarTitleText": "订单详情"
+			}
+		},
+		{
+			"path": "pages/order/list",
+			"style": {
+				"navigationStyle": "custom",
+				"navigationBarTitleText": "我的订单",
+				"enablePullDownRefresh": true,
+				"onReachBottomDistance": 80
+			}
+		},
+		{
+			"path": "pages/wallet/index",
+			"style": {
+				"navigationStyle": "custom",
+				"navigationBarTitleText": "我的钱包"
+			}
+		},
+		{
+			"path": "pages/wallet/transactions",
+			"style": {
+				"navigationStyle": "custom",
+				"navigationBarTitleText": "收支明细",
+				"enablePullDownRefresh": true,
+				"onReachBottomDistance": 80
+			}
+		},
+		{
+			"path": "pages/settings/index",
+			"style": {
+				"navigationStyle": "custom",
+				"navigationBarTitleText": "设置"
+			}
+		},
+		{
+			"path": "pages/settings/account-cancel",
+			"style": {
+				"navigationStyle": "custom",
+				"navigationBarTitleText": "注销账号"
+			}
+		},
+		{
+			"path": "pages/favorite/index",
+			"style": {
+				"navigationStyle": "custom",
+				"navigationBarTitleText": "我的收藏",
+				"enablePullDownRefresh": true,
+				"onReachBottomDistance": 80
+			}
+		},
+		{
+			"path": "pages/agreement/index",
+			"style": {
+				"navigationStyle": "custom",
+				"navigationBarTitleText": "用户协议"
+			}
+		},
+		{
+			"path": "pages/feedback/index",
+			"style": {
+				"navigationStyle": "custom",
+				"navigationBarTitleText": "投诉建议"
+			}
+		},
+		{
+			"path": "pages/help/index",
+			"style": {
+				"navigationStyle": "custom",
+				"navigationBarTitleText": "帮助中心"
+			}
+		},
+		{
+			"path": "pages/help/detail",
+			"style": {
+				"navigationStyle": "custom",
+				"navigationBarTitleText": "帮助详情"
+			}
+		},
+		{
+			"path": "pages/share/index",
+			"style": {
+				"navigationStyle": "custom",
+				"navigationBarTitleText": "分享好友"
+			}
+		},
+		{
+			"path": "pages/chat/detail",
+			"style": {
+				"navigationStyle": "custom",
+				"navigationBarTitleText": "聊天详情"
+			}
+		},
+		{
+			"path": "pages/message/center",
+			"style": {
+				"navigationStyle": "custom",
+				"navigationBarTitleText": "消息中心",
+				"enablePullDownRefresh": true,
+				"onReachBottomDistance": 80
+			}
+		},
+		{
+			"path": "pages/message/category",
+			"style": {
+				"navigationStyle": "custom",
+				"navigationBarTitleText": "消息分类",
+				"enablePullDownRefresh": true,
+				"onReachBottomDistance": 80
+			}
+		},
+		{
+			"path": "pages/evaluation/submit",
+			"style": {
+				"navigationStyle": "custom",
+				"navigationBarTitleText": "提交评价"
+			}
+		},
+		{
+			"path": "pages/evaluation/center",
+			"style": {
+				"navigationStyle": "custom",
+				"navigationBarTitleText": "评价中心"
+			}
+		},
+		{
+			"path": "pages/shop/workbench",
+			"style": {
+				"navigationStyle": "custom",
+				"navigationBarTitleText": "店员工作台"
+			}
+		},
+		{
+			"path": "pages/shop/order-list",
+			"style": {
+				"navigationStyle": "custom",
+				"navigationBarTitleText": "订单管理"
+			}
+		},
+		{
+			"path": "pages/shop/order-detail",
+			"style": {
+				"navigationStyle": "custom",
+				"navigationBarTitleText": "订单详情"
+			}
+		},
+		{
+			"path": "pages/shop/earnings",
+			"style": {
+				"navigationStyle": "custom",
+				"navigationBarTitleText": "我的收益"
+			}
+		},
+		{
+			"path": "pages/shop/earnings-rank",
+			"style": {
+				"navigationStyle": "custom",
+				"navigationBarTitleText": "收益排行榜"
+			}
+		},
+		{
+			"path": "pages/shop/withdraw",
+			"style": {
+				"navigationStyle": "custom",
+				"navigationBarTitleText": "提现"
+			}
+		},
+		{
+			"path": "pages/shop/withdraw-wechat",
+			"style": {
+				"navigationStyle": "custom",
+				"navigationBarTitleText": "微信收款码"
+			}
+		},
+		{
+			"path": "pages/shop/withdraw-alipay",
+			"style": {
+				"navigationStyle": "custom",
+				"navigationBarTitleText": "支付宝账号"
+			}
+		},
+		{
+			"path": "pages/shop/profile-settings",
+			"style": {
+				"navigationStyle": "custom",
+				"navigationBarTitleText": "资料设置"
+			}
+		},
+		{
+			"path": "pages/shop/order-settings",
+			"style": {
+				"navigationStyle": "custom",
+				"navigationBarTitleText": "接单设置"
+			}
+		},
+		{
+			"path": "pages/shop/service-manage",
+			"style": {
+				"navigationStyle": "custom",
+				"navigationBarTitleText": "服务项目管理"
+			}
+		},
+		{
+			"path": "pages/shop/dashboard",
+			"style": {
+				"navigationStyle": "custom",
+				"navigationBarTitleText": "核心看板"
+			}
+		},
+		{
+			"path": "pages/shop/confessions",
+			"style": {
+				"navigationStyle": "custom",
+				"navigationBarTitleText": "收到的表白",
+				"enablePullDownRefresh": true,
+				"onReachBottomDistance": 80
+			}
+		},
+		{
+			"path": "pages/webView/webView",
+			"style": {
+				"navigationBarTitleText": ""
+			}
+		}
+	],
+	"globalStyle": {
+		"navigationBarTextStyle": "black",
+		"navigationBarTitleText": "",
+		"navigationBarBackgroundColor": "#F9F3FF",
+		"backgroundColor": "#F7F8FF",
+		"backgroundColorTop": "#F9F3FF",
+		"backgroundColorBottom": "#F7F8FF"
+	},
+	"tabBar": {
+		"color": "#333333",
+		"selectedColor": "#7A59FF",
+		"backgroundColor": "#FFFFFF",
+		"borderStyle": "white",
+		"list": [{
+				"pagePath": "pages/confession/index",
+				"iconPath": "static/tabbar/index.png",
+				"selectedIconPath": "static/tabbar/index_.png",
+				"text": "表白墙"
+			},
+			{
+				"pagePath": "pages/blindbox/index",
+				"iconPath": "/static/tabbar/manghe.png",
+				"selectedIconPath": "/static/tabbar/manghe_.png",
+				"text": "盲盒"
+			},
+			{
+				"pagePath": "pages/staff/index",
+				"iconPath": "/static/tabbar/people.png",
+				"selectedIconPath": "/static/tabbar/people_.png",
+				"text": "选人"
+			},
+			{
+				"pagePath": "pages/profile/index",
+				"iconPath": "/static/tabbar/my.png",
+				"selectedIconPath": "/static/tabbar/my_.png",
+				"text": "我的"
+			}
+		]
+	},
+	"uniIdRouter": {}
+}

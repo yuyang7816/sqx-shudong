@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sqx.modules.soulmate.message.dao.SoulmateNotifyMessageDao">
+
+    <insert id="upsertNotifyMessage">
+        INSERT INTO soulmate_notify_message
+            (message_no, user_id, audience_role, category, title, preview, link_route, biz_ref, is_read, created_at)
+        VALUES
+            (#{messageNo}, #{userId}, #{audienceRole}, #{category}, #{title}, #{preview}, #{linkRoute}, #{bizRef}, #{isRead}, #{createdAt})
+        ON DUPLICATE KEY UPDATE
+            title = VALUES(title),
+            preview = VALUES(preview),
+            link_route = VALUES(link_route),
+            biz_ref = VALUES(biz_ref)
+    </insert>
+
+    <select id="selectByCategory" resultType="com.sqx.modules.soulmate.message.entity.SoulmateNotifyMessageEntity">
+        SELECT id, message_no AS messageNo, user_id AS userId, audience_role AS audienceRole,
+               category, title, preview, link_route AS linkRoute, biz_ref AS bizRef,
+               is_read AS isRead, created_at AS createdAt
+        FROM soulmate_notify_message
+        WHERE user_id = #{userId}
+          AND audience_role = #{role}
+          AND category = #{category}
+        ORDER BY created_at DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <select id="countByCategory" resultType="long">
+        SELECT COUNT(*)
+        FROM soulmate_notify_message
+        WHERE user_id = #{userId}
+          AND audience_role = #{role}
+          AND category = #{category}
+    </select>
+
+    <select id="countUnreadByCategory" resultType="int">
+        SELECT COUNT(*)
+        FROM soulmate_notify_message
+        WHERE user_id = #{userId}
+          AND audience_role = #{role}
+          AND category = #{category}
+          AND is_read = 0
+    </select>
+
+    <select id="countUnreadGroupByCategory" resultType="map">
+        SELECT category AS category, COUNT(*) AS unreadCount
+        FROM soulmate_notify_message
+        WHERE user_id = #{userId}
+          AND audience_role = #{role}
+          AND is_read = 0
+          AND category IN ('system', 'tip', 'eval')
+        GROUP BY category
+    </select>
+
+    <update id="markRead">
+        UPDATE soulmate_notify_message
+        SET is_read = 1
+        WHERE user_id = #{userId}
+        <if test="category != null and category != ''">
+            AND category = #{category}
+        </if>
+        <if test="messageNos != null and messageNos.size() > 0">
+            AND message_no IN
+            <foreach collection="messageNos" item="no" open="(" separator="," close=")">
+                #{no}
+            </foreach>
+        </if>
+    </update>
+
+    <!-- 打赏通知源：统一用户收件箱（自己发出的 + 作为店员收到的） -->
+    <select id="selectTipSourceRows" resultType="map">
+        SELECT o.order_no AS orderNo,
+               o.tip_mode AS tipMode,
+               o.gift_name AS giftName,
+               o.coin_amount AS coinAmount,
+               o.customer_name AS customerName,
+               o.staff_name AS staffName,
+               o.message AS tipMessage,
+               o.user_id AS userId,
+               o.created_at AS createdAt,
+               CASE WHEN o.user_id = #{userId} THEN NULL ELSE #{userId} END AS staffUserId
+        FROM soulmate_order o
+        WHERE o.order_type = 'tip'
+          AND (
+            o.user_id = #{userId}
+            OR o.staff_no IN (
+                SELECT sp.staff_no FROM soulmate_staff_profile sp WHERE sp.user_id = #{userId}
+            )
+          )
+        ORDER BY o.created_at DESC
+        LIMIT 50
+    </select>
+
+    <!-- 评价通知源：统一用户收件箱（自己发出的 + 作为店员收到的） -->
+    <select id="selectEvalSourceRows" resultType="map">
+        SELECT t.id AS commentId,
+               t.score,
+               t.create_time AS createTime,
+               IFNULL(u.user_name, '用户') AS userName,
+               t.user_id AS userId,
+               t.staff_no AS staffNo,
+               CASE WHEN t.user_id = #{userId} THEN NULL ELSE #{userId} END AS staffUserId
+        FROM taking_commnt t
+        LEFT JOIN tb_user u ON u.user_id = t.user_id
+        WHERE t.order_no IS NOT NULL AND t.order_no != ''
+          AND (
+            t.user_id = #{userId}
+            OR t.staff_no IN (
+                SELECT sp.staff_no FROM soulmate_staff_profile sp WHERE sp.user_id = #{userId}
+            )
+          )
+        ORDER BY t.create_time DESC
+        LIMIT 50
+    </select>
+
+    <!-- 系统通知源：仅充值/消费/退款；打赏(32)/表白(33)走 tip 等专用同步，避免把钱包 JSON meta 当预览 -->
+    <select id="selectSystemSourceRows" resultType="map">
+        SELECT d.id AS detailId,
+               d.title,
+               d.content,
+               d.create_time AS createTime,
+               d.classify
+        FROM user_money_details d
+        WHERE d.user_id = #{userId}
+          AND d.classify IN (30, 31, 34)
+        ORDER BY d.create_time DESC
+        LIMIT 50
+    </select>
+
+    <!-- 清理误入系统分类的打赏钱包 JSON 通知 -->
+    <delete id="deleteMisclassifiedTipSystemNotifies">
+        DELETE FROM soulmate_notify_message
+        WHERE user_id = #{userId}
+          AND audience_role = #{role}
+          AND category = 'system'
+          AND (
+            preview LIKE '%"bizType":"tip"%'
+            OR preview LIKE '%"bizType": "tip"%'
+            OR title LIKE '打赏·%'
+          )
+    </delete>
+</mapper>

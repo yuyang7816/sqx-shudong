@@ -1,0 +1,237 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.sqx.modules.dataCenter.dao.DataCenterDao">
+
+    <!-- ==================== 待办 ==================== -->
+    <select id="countPendingCashOut" resultType="Integer">
+        SELECT COUNT(*) FROM cash_out WHERE state = 0
+    </select>
+
+    <select id="countPendingStaffApplication" resultType="Integer">
+        SELECT COUNT(*) FROM soulmate_staff_application WHERE status = 'pending'
+    </select>
+
+    <select id="countPendingFeedback" resultType="Integer">
+        SELECT COUNT(*) FROM soulmate_feedback
+        WHERE status IN ('pending', 'processing')
+          AND (type IS NULL OR type &lt;&gt; 'account_cancel')
+    </select>
+
+    <select id="countPendingAccountCancel" resultType="Integer">
+        SELECT COUNT(*) FROM soulmate_feedback
+        WHERE type = 'account_cancel' AND status IN ('pending', 'processing')
+    </select>
+
+    <select id="countPendingServiceOrders" resultType="Integer">
+        SELECT COUNT(*) FROM soulmate_order
+        WHERE order_type IN ('designated', 'blindbox')
+          AND status = 'pending'
+    </select>
+
+    <!-- ==================== 用户 ==================== -->
+    <select id="countPhoneUsers" resultType="Integer">
+        SELECT COUNT(*) FROM tb_user WHERE phone IS NOT NULL AND phone &lt;&gt; ''
+    </select>
+
+    <!-- ==================== 店员 ==================== -->
+    <select id="countStaffByStatus" resultType="Integer">
+        SELECT COUNT(*) FROM soulmate_staff_profile
+        <where>
+            <if test="status != null and status != ''">
+                status = #{status}
+            </if>
+        </where>
+    </select>
+
+    <select id="countStaffOnline" resultType="Integer">
+        SELECT COUNT(*) FROM soulmate_staff_profile
+        WHERE status = 'active' AND online_status = 1
+    </select>
+
+    <select id="countStaffAccepting" resultType="Integer">
+        SELECT COUNT(*) FROM soulmate_staff_profile
+        WHERE status = 'active' AND accept_order = 1
+    </select>
+
+    <select id="countStaffCreatedByRange" resultType="Integer">
+        SELECT COUNT(*) FROM soulmate_staff_profile
+        WHERE date_format(created_at, '%Y-%m-%d') &gt;= date_format(#{startDate}, '%Y-%m-%d')
+          AND date_format(created_at, '%Y-%m-%d') &lt;= date_format(#{endDate}, '%Y-%m-%d')
+    </select>
+
+    <!-- ==================== 订单 ==================== -->
+    <select id="countOrdersByRange" resultType="Integer">
+        SELECT COUNT(*) FROM soulmate_order
+        WHERE date_format(created_at, '%Y-%m-%d') &gt;= date_format(#{startDate}, '%Y-%m-%d')
+          AND date_format(created_at, '%Y-%m-%d') &lt;= date_format(#{endDate}, '%Y-%m-%d')
+    </select>
+
+    <select id="countOrdersByStatus" resultType="Integer">
+        SELECT COUNT(*) FROM soulmate_order
+        WHERE status = #{status}
+        <if test="startDate != null and startDate != ''">
+            AND date_format(created_at, '%Y-%m-%d') &gt;= date_format(#{startDate}, '%Y-%m-%d')
+        </if>
+        <if test="endDate != null and endDate != ''">
+            AND date_format(created_at, '%Y-%m-%d') &lt;= date_format(#{endDate}, '%Y-%m-%d')
+        </if>
+    </select>
+
+    <select id="countOrdersByType" resultType="Integer">
+        SELECT COUNT(*) FROM soulmate_order
+        WHERE order_type = #{orderType}
+        <if test="startDate != null and startDate != ''">
+            AND date_format(created_at, '%Y-%m-%d') &gt;= date_format(#{startDate}, '%Y-%m-%d')
+        </if>
+        <if test="endDate != null and endDate != ''">
+            AND date_format(created_at, '%Y-%m-%d') &lt;= date_format(#{endDate}, '%Y-%m-%d')
+        </if>
+    </select>
+
+    <select id="sumOrderAmountYuanByRange" resultType="Double">
+        SELECT IFNULL(SUM(amount_yuan), 0) FROM soulmate_order
+        WHERE status IN ('pending', 'in_progress', 'completed', 'after_sales')
+          AND date_format(created_at, '%Y-%m-%d') &gt;= date_format(#{startDate}, '%Y-%m-%d')
+          AND date_format(created_at, '%Y-%m-%d') &lt;= date_format(#{endDate}, '%Y-%m-%d')
+    </select>
+
+    <select id="sumOrderCoinByRange" resultType="Long">
+        SELECT IFNULL(SUM(coin_amount), 0) FROM soulmate_order
+        WHERE status IN ('completed', 'after_sales', 'in_progress', 'pending')
+          AND date_format(created_at, '%Y-%m-%d') &gt;= date_format(#{startDate}, '%Y-%m-%d')
+          AND date_format(created_at, '%Y-%m-%d') &lt;= date_format(#{endDate}, '%Y-%m-%d')
+    </select>
+
+    <select id="selectOrderStatusDistribution" resultType="Map">
+        SELECT status AS status, COUNT(*) AS countNum
+        FROM soulmate_order
+        WHERE date_format(created_at, '%Y-%m-%d') &gt;= date_format(#{startDate}, '%Y-%m-%d')
+          AND date_format(created_at, '%Y-%m-%d') &lt;= date_format(#{endDate}, '%Y-%m-%d')
+        GROUP BY status
+    </select>
+
+    <select id="selectOrderTypeDistribution" resultType="Map">
+        SELECT order_type AS orderType, COUNT(*) AS countNum
+        FROM soulmate_order
+        WHERE date_format(created_at, '%Y-%m-%d') &gt;= date_format(#{startDate}, '%Y-%m-%d')
+          AND date_format(created_at, '%Y-%m-%d') &lt;= date_format(#{endDate}, '%Y-%m-%d')
+        GROUP BY order_type
+    </select>
+
+    <select id="selectOrderTrend" resultType="Map">
+        SELECT date_format(created_at, '%Y-%m-%d') AS statDate,
+               COUNT(*) AS orderCount,
+               IFNULL(SUM(amount_yuan), 0) AS orderAmount,
+               IFNULL(SUM(coin_amount), 0) AS coinAmount
+        FROM soulmate_order
+        WHERE date_format(created_at, '%Y-%m-%d') &gt;= date_format(#{startDate}, '%Y-%m-%d')
+          AND date_format(created_at, '%Y-%m-%d') &lt;= date_format(#{endDate}, '%Y-%m-%d')
+        GROUP BY date_format(created_at, '%Y-%m-%d')
+        ORDER BY statDate
+    </select>
+
+    <!-- ==================== 表白 ==================== -->
+    <select id="countConfessionsByRange" resultType="Integer">
+        SELECT COUNT(*) FROM soulmate_confession
+        WHERE date_format(created_at, '%Y-%m-%d') &gt;= date_format(#{startDate}, '%Y-%m-%d')
+          AND date_format(created_at, '%Y-%m-%d') &lt;= date_format(#{endDate}, '%Y-%m-%d')
+    </select>
+
+    <select id="sumConfessionCoinsByRange" resultType="Long">
+        SELECT IFNULL(SUM(coins), 0) FROM soulmate_confession
+        WHERE date_format(created_at, '%Y-%m-%d') &gt;= date_format(#{startDate}, '%Y-%m-%d')
+          AND date_format(created_at, '%Y-%m-%d') &lt;= date_format(#{endDate}, '%Y-%m-%d')
+    </select>
+
+    <!-- ==================== 互动 ==================== -->
+    <select id="countFavorites" resultType="Integer">
+        SELECT COUNT(*) FROM user_follow
+        WHERE staff_no IS NOT NULL AND staff_no &lt;&gt; ''
+    </select>
+
+    <select id="countReviews" resultType="Integer">
+        SELECT COUNT(*) FROM taking_commnt
+        WHERE order_no IS NOT NULL AND order_no &lt;&gt; ''
+    </select>
+
+    <select id="countGoodReviews" resultType="Integer">
+        SELECT COUNT(*) FROM taking_commnt
+        WHERE order_no IS NOT NULL AND order_no &lt;&gt; ''
+          AND score &gt;= 4
+    </select>
+
+    <select id="countChatSessions" resultType="Integer">
+        SELECT COUNT(*) FROM soulmate_chat_session
+    </select>
+
+    <select id="countVisitors" resultType="Integer">
+        SELECT COUNT(*) FROM user_visitor
+        WHERE by_user_id IS NOT NULL
+    </select>
+
+    <!-- ==================== 充值 / 提现 ==================== -->
+    <select id="sumRechargeByRange" resultType="Double">
+        SELECT IFNULL(SUM(money), 0) FROM pay_details
+        WHERE state = 1
+        <if test="startDate != null and startDate != ''">
+            AND date_format(create_time, '%Y-%m-%d') &gt;= date_format(#{startDate}, '%Y-%m-%d')
+        </if>
+        <if test="endDate != null and endDate != ''">
+            AND date_format(create_time, '%Y-%m-%d') &lt;= date_format(#{endDate}, '%Y-%m-%d')
+        </if>
+    </select>
+
+    <select id="countRechargeByRange" resultType="Integer">
+        SELECT COUNT(*) FROM pay_details
+        WHERE state = 1
+        <if test="startDate != null and startDate != ''">
+            AND date_format(create_time, '%Y-%m-%d') &gt;= date_format(#{startDate}, '%Y-%m-%d')
+        </if>
+        <if test="endDate != null and endDate != ''">
+            AND date_format(create_time, '%Y-%m-%d') &lt;= date_format(#{endDate}, '%Y-%m-%d')
+        </if>
+    </select>
+
+    <select id="sumCashOutByState" resultType="Double">
+        SELECT IFNULL(SUM(money), 0) FROM cash_out
+        <where>
+            <if test="state != null">
+                state = #{state}
+            </if>
+        </where>
+    </select>
+
+    <select id="countCashOutByState" resultType="Integer">
+        SELECT COUNT(*) FROM cash_out
+        <where>
+            <if test="state != null">
+                state = #{state}
+            </if>
+        </where>
+    </select>
+
+    <!-- ==================== 趋势 ==================== -->
+    <select id="selectUserTrend" resultType="Map">
+        SELECT date_format(create_time, '%Y-%m-%d') AS statDate,
+               COUNT(*) AS userCount
+        FROM tb_user
+        WHERE date_format(create_time, '%Y-%m-%d') &gt;= date_format(#{startDate}, '%Y-%m-%d')
+          AND date_format(create_time, '%Y-%m-%d') &lt;= date_format(#{endDate}, '%Y-%m-%d')
+        GROUP BY date_format(create_time, '%Y-%m-%d')
+        ORDER BY statDate
+    </select>
+
+    <select id="selectRechargeTrend" resultType="Map">
+        SELECT date_format(create_time, '%Y-%m-%d') AS statDate,
+               IFNULL(SUM(money), 0) AS rechargeAmount,
+               COUNT(*) AS rechargeCount
+        FROM pay_details
+        WHERE state = 1
+          AND date_format(create_time, '%Y-%m-%d') &gt;= date_format(#{startDate}, '%Y-%m-%d')
+          AND date_format(create_time, '%Y-%m-%d') &lt;= date_format(#{endDate}, '%Y-%m-%d')
+        GROUP BY date_format(create_time, '%Y-%m-%d')
+        ORDER BY statDate
+    </select>
+
+</mapper>

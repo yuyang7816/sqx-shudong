@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sqx.modules.soulmate.review.dao.SoulmateReviewDao">
+
+    <sql id="reviewFromWhere">
+        FROM taking_commnt t
+        LEFT JOIN tb_user u ON t.user_id = u.user_id
+        LEFT JOIN soulmate_order o ON t.order_no COLLATE utf8mb4_general_ci = o.order_no COLLATE utf8mb4_general_ci
+        WHERE t.order_no IS NOT NULL AND t.order_no != ''
+        <if test="query.role == 'user' and query.userId != null">
+            AND t.user_id = #{query.userId}
+        </if>
+        <if test="query.role == 'shop' and query.staffNo != null and query.staffNo != ''">
+            AND t.staff_no COLLATE utf8mb4_general_ci = #{query.staffNo}
+        </if>
+        <if test="query.userId != null and (query.role == null or query.role == '')">
+            AND t.user_id = #{query.userId}
+        </if>
+        <if test="query.staffNo != null and query.staffNo != '' and (query.role == null or query.role == '')">
+            AND t.staff_no COLLATE utf8mb4_general_ci = #{query.staffNo}
+        </if>
+        <if test="query.filter == 'good'">
+            AND t.score &gt;= 4
+        </if>
+        <if test="query.filter == 'medium'">
+            AND t.score = 3
+        </if>
+        <if test="query.orderNo != null and query.orderNo != ''">
+            AND t.order_no LIKE CONCAT('%', #{query.orderNo}, '%')
+        </if>
+        <if test="query.userName != null and query.userName != ''">
+            AND u.user_name LIKE CONCAT('%', #{query.userName}, '%')
+        </if>
+        <if test="query.phone != null and query.phone != ''">
+            AND u.phone LIKE CONCAT('%', #{query.phone}, '%')
+        </if>
+        <if test="query.content != null and query.content != ''">
+            AND t.content LIKE CONCAT('%', #{query.content}, '%')
+        </if>
+        <if test="query.staffName != null and query.staffName != ''">
+            AND (o.staff_name LIKE CONCAT('%', #{query.staffName}, '%')
+                OR t.staff_no LIKE CONCAT('%', #{query.staffName}, '%'))
+        </if>
+    </sql>
+
+    <select id="selectReviewPage" resultType="com.sqx.modules.soulmate.review.dto.ReviewQueryRow">
+        SELECT t.id,
+               t.user_id AS userId,
+               IFNULL(u.user_name, '神秘用户') AS userName,
+               u.avatar,
+               t.score,
+               t.content,
+               t.create_time AS createTime,
+               t.order_no AS orderNo,
+               t.staff_no AS staffNo,
+               t.merchant_reply AS merchantReply,
+               t.images_json AS imagesJson,
+               o.service_label AS serviceLabel,
+               o.duration,
+               o.staff_name AS staffName
+        <include refid="reviewFromWhere"/>
+        ORDER BY t.create_time DESC
+    </select>
+
+    <select id="selectSummary" resultType="com.sqx.modules.soulmate.review.dto.ReviewSummaryRow">
+        SELECT COUNT(*) AS total,
+               IFNULL(AVG(t.score), 0) AS avgScore,
+               SUM(CASE WHEN t.score &gt;= 4 THEN 1 ELSE 0 END) AS goodCount,
+               SUM(CASE WHEN t.score = 3 THEN 1 ELSE 0 END) AS mediumCount
+        <include refid="reviewFromWhere"/>
+    </select>
+
+</mapper>
